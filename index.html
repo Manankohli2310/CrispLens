@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrispLens — AI Image Enhancer &amp; Upscaler</title>
+    <meta name="theme-color" content="#0a0506">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="enhancer.css">
+</head>
+<body>
+
+    <!-- Textured Studio Backdrop (Dot Grid + Linen Weave + Film Grain) -->
+    <div class="studio-backdrop" aria-hidden="true">
+        <div class="backdrop-grid"></div>
+        <div class="backdrop-weave"></div>
+        <div class="backdrop-vignette"></div>
+        <div class="film-grain"></div>
+    </div>
+
+    <!-- Floating Rounded Studio Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="Image-Enhancer.html" class="brand-logo" aria-label="CrispLens Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.45"/>
+                        <path d="M12 3C12.8 8.6 15.4 11.2 21 12C15.4 12.8 12.8 15.4 12 21C11.2 15.4 8.6 12.8 3 12C8.6 11.2 11.2 8.6 12 3Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="brand-wordmark">Crisp<span class="brand-accent">Lens</span></span>
+                <span class="brand-tag">Upscaler</span>
+            </a>
+
+            <!-- Tiered Hamburger Button (Mobile) -->
+            <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle Menu">
+                <span class="bar bar-top"></span>
+                <span class="bar bar-mid"></span>
+                <span class="bar bar-bot"></span>
+            </button>
+
+            <!-- Navigation Menu -->
+            <nav class="nav-menu" id="nav-menu">
+                <span class="nav-status">
+                    <span class="nav-status-dot"></span>
+                    Neural Engine Ready
+                </span>
+                <a class="contact-nav-btn" href="mailto:manankohli38@gmail.com?subject=Contact&body=Hi, I wanted to Contact you.">
+                    Contact Us
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Studio Canvas -->
+    <main class="main-wrapper">
+
+        <!-- Split Editorial Hero + Upload Stage -->
+        <section class="studio-stage">
+            <div class="content-header">
+                <span class="pill-tag">
+                    <span class="pill-dot"></span>
+                    AI Photo Upscaler &amp; Enhancer
+                </span>
+                <h1 class="main-title">
+                    Make every photo look <span class="title-serif">razor crisp</span>.
+                </h1>
+                <p class="main-subtitle">
+                    Remove blur and compression noise, restore fine detail, and upscale photos or digital art up to 4× resolution with deep learning.
+                </p>
+
+                <div class="feature-strip" aria-label="Key capabilities">
+                    <span class="feature-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        RealESRGAN 4×
+                    </span>
+                    <span class="feature-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        Auto Face Restore
+                    </span>
+                    <span class="feature-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        Private &amp; Lossless
+                    </span>
+                </div>
+            </div>
+
+            <!-- Interactive File Upload Card -->
+            <div class="upload-zone" id="drop-zone">
+                <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp" hidden>
+                <div class="upload-inner">
+                    <div class="upload-icon-wrapper">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h3 class="upload-text">Drop a frame to begin</h3>
+                    <p class="upload-subtext">or <span class="browse-link">browse your device</span> to load a photo</p>
+                    <div class="upload-meta">
+                        <span class="meta-pill">PNG · Alpha</span>
+                        <span class="meta-pill">JPG</span>
+                        <span class="meta-pill">WEBP</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Studio Workbench Controls Panel -->
+        <div class="controls-card" id="controls" style="display: none;">
+            <div class="panel-eyebrow">
+                <span class="panel-eyebrow-dot"></span>
+                Exposure Settings
+            </div>
+
+            <div class="selected-file-info">
+                <div class="file-name-wrap">
+                    <span class="file-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </span>
+                    <span class="file-name" id="file-name-label">image.png</span>
+                </div>
+                <span class="file-dims" id="file-dims-label">Original: 0 × 0 px</span>
+            </div>
+
+            <!-- 2x2 Recessed Parameter Grid -->
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label for="model-select">AI Model</label>
+                    <div class="select-container">
+                        <select id="model-select">
+                            <option value="general" selected>📸 General Photo (RealESRGAN)</option>
+                            <option value="anime">🎨 Digital Art &amp; Anime (Line Crisp)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label for="scale-select">Upscale Factor</label>
+                    <div class="select-container">
+                        <select id="scale-select">
+                            <option value="2">2x Resolution</option>
+                            <option value="4" selected>4x Ultra Resolution</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label for="quality-select">Processing Mode</label>
+                    <div class="select-container">
+                        <select id="quality-select">
+                            <option value="balanced" selected>⚡ Balanced (CPU Guard)</option>
+                            <option value="ultra">💎 Ultra (Full Native Resolution)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label for="format-select">Export Format</label>
+                    <div class="select-container">
+                        <select id="format-select">
+                            <option value="PNG" selected>PNG (Lossless / Transparent)</option>
+                            <option value="JPG">JPG (Compact size)</option>
+                            <option value="WEBP">WEBP (Modern Web)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recessed Toggle Tray -->
+            <div class="toggles-row">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="face-toggle">
+                    <span class="checkmark"></span>
+                    <span class="toggle-text">Restore Human Faces (Portraits)</span>
+                    <span class="detect-badge" id="face-detect-badge" style="display: none;">Scanning...</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="clarity-toggle" checked>
+                    <span class="checkmark"></span>
+                    <span class="toggle-text">Micro-Clarity Sharpening</span>
+                </label>
+            </div>
+
+            <!-- Primary Action Footer -->
+            <div class="controls-footer">
+                <span class="controls-hint">Output is processed tile-by-tile for maximum detail</span>
+                <button id="enhance-btn" class="action-btn primary-btn">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    Develop &amp; Enhance
+                </button>
+            </div>
+        </div>
+
+        <!-- Darkroom Exposure Progress Loader -->
+        <div class="loader-card" id="loader" style="display: none;">
+            <div class="spinner-wrapper">
+                <div class="spinner-ring"></div>
+                <div class="spinner-core"></div>
+                <div class="spinner-glow"></div>
+            </div>
+
+            <h3 class="loader-title">Developing Your Image</h3>
+            <p class="loader-text" id="loader-subtext">Initializing model and analyzing tensor dimensions...</p>
+
+            <div class="progress-box">
+                <div class="progress-header">
+                    <span class="progress-label" id="progress-stage-label">Preparing tiles...</span>
+                    <span class="progress-timer" id="progress-timer">⏱️ Calculating time...</span>
+                </div>
+
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                </div>
+
+                <div class="progress-footer">
+                    <span id="progress-percent">0%</span>
+                    <span id="progress-tiles-count">0 / 0 Tiles</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Inspection Suite -->
+        <div class="result-section" id="result-view" style="display: none;">
+            <div class="result-header">
+                <span class="pill-tag result-pill">
+                    <span class="pill-dot"></span>
+                    Print Ready
+                </span>
+                <h2 class="result-title">Inspection Loupe</h2>
+            </div>
+
+            <!-- Telemetry Stat Ribbon -->
+            <div class="stats-panel" id="stats-panel">
+                <div class="stat-card">
+                    <span class="stat-label">Resolution</span>
+                    <span class="stat-value" id="stat-res">0 × 0 ➔ 0 × 0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Pixel Density</span>
+                    <span class="stat-value" id="stat-mp">0 MP ➔ 0 MP</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Inference Time</span>
+                    <span class="stat-value highlight" id="stat-time">0.0s</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Model Applied</span>
+                    <span class="stat-value warm-text" id="stat-model">RealESRGAN</span>
+                </div>
+            </div>
+
+            <!-- Segmented Zoom Toolbar -->
+            <div class="zoom-toolbar">
+                <div class="zoom-buttons">
+                    <span class="zoom-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </span>
+                    <button class="zoom-btn active" data-zoom="1">1x Fit</button>
+                    <button class="zoom-btn" data-zoom="2">2x</button>
+                    <button class="zoom-btn" data-zoom="4">4x</button>
+                    <button class="zoom-btn" id="zoom-reset-btn">Reset</button>
+                </div>
+                <span class="zoom-hint">Scroll wheel to zoom · Drag to pan</span>
+            </div>
+
+            <!-- Framed Before / After Comparison Viewer -->
+            <div class="comparison-container" id="comparison-box">
+                <div class="stage-layer" id="stage-before">
+                    <img id="img-before" alt="Original Image">
+                </div>
+
+                <div class="stage-layer" id="stage-after">
+                    <img id="img-after" alt="Enhanced Image">
+                </div>
+
+                <span class="badge badge-before">Original</span>
+                <span class="badge badge-after">CrispLens Enhanced</span>
+
+                <div class="slider-divider" id="divider-line">
+                    <div class="slider-handle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                            <polyline points="9 18 15 12 9 6" style="transform: rotate(180deg); transform-origin: center;"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <input type="range" min="0" max="100" value="50" class="split-range-slider" id="split-slider" aria-label="Comparison slider">
+            </div>
+
+            <!-- Download & Reset Actions -->
+            <div class="result-actions">
+                <a id="download-btn" class="action-btn primary-btn" download="crisplens-enhanced.png">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download Enhanced (<span id="download-format-label">PNG</span>)
+                </a>
+                <button id="reset-btn" class="action-btn secondary-btn">Enhance Another</button>
+            </div>
+        </div>
+
+        <!-- AI Model Highlights & Comparison Guide -->
+        <section class="models-guide" aria-label="AI Model Comparison">
+            <div class="models-guide-header">
+                <span class="guide-eyebrow">
+                    <span class="panel-eyebrow-dot"></span>
+                    Which model should I pick?
+                </span>
+                <h2 class="guide-title">Choose the right engine for your image</h2>
+            </div>
+
+            <div class="models-grid">
+                <!-- Model 1: General Photo -->
+                <article class="model-card">
+                    <div class="model-card-top">
+                        <div class="model-card-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                        </div>
+                        <span class="model-badge badge-photo">Best for Photos</span>
+                    </div>
+
+                    <h3 class="model-name">General Photo</h3>
+                    <p class="model-engine">RealESRGAN x4plus · 23-block full network</p>
+
+                    <ul class="model-points">
+                        <li>Rebuilds realistic skin, fabric, hair &amp; natural grain</li>
+                        <li>Removes JPEG noise &amp; soft lens blur on camera shots</li>
+                        <li>Ideal for portraits, landscapes &amp; everyday photos</li>
+                    </ul>
+
+                    <div class="model-meta">
+                        <span class="model-meta-item"><strong>Detail:</strong> Maximum</span>
+                        <span class="model-meta-sep">·</span>
+                        <span class="model-meta-item"><strong>Speed on CPU:</strong> Slower (heavier)</span>
+                    </div>
+                </article>
+
+                <!-- Model 2: Digital Art & Anime -->
+                <article class="model-card model-card-accent">
+                    <div class="model-card-top">
+                        <div class="model-card-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                                <path d="M2 2l7.586 7.586"></path>
+                                <circle cx="11" cy="11" r="2"></circle>
+                            </svg>
+                        </div>
+                        <span class="model-badge badge-fast">3×–4× Faster</span>
+                    </div>
+
+                    <h3 class="model-name">Digital Art &amp; Anime</h3>
+                    <p class="model-engine">RealESRGAN 6B · Compact network</p>
+
+                    <ul class="model-points">
+                        <li>Keeps ink lines, sharp edges &amp; flat colors ultra clean</li>
+                        <li>Avoids over-texturing smooth illustrations or gradients</li>
+                        <li>Ideal for anime, artwork, logos, UI &amp; screenshots</li>
+                    </ul>
+
+                    <div class="model-meta">
+                        <span class="model-meta-item"><strong>Edges:</strong> Razor Crisp</span>
+                        <span class="model-meta-sep">·</span>
+                        <span class="model-meta-item"><strong>Speed on CPU:</strong> Fast (compact)</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span class="footer-brand">Crisp<span class="brand-accent">Lens</span></span>
+            <span class="footer-sep">·</span>
+            <p>© CrispLens — AI Image Enhancement &amp; Upscaling Studio</p>
+        </div>
+    </footer>
+
+    <script src="enhancer.js"></script>
+</body>
+</html>
