@@ -1,16 +1,9 @@
-::: {align="center"}
 # CrispLens
 
 ### AI-Powered Image Enhancement
 
 Enhance images with AI-powered upscaling, clarity improvement, and face
 restoration.
-
-[![Live
-Website](https://img.shields.io/badge/Live-Website-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)]([Live Website](https://manankohli2310.github.io/CrispLens/))
-[![Hugging Face
-Space](https://img.shields.io/badge/AI_Backend-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)]([HuggingFaceSpace](https://huggingface.co/spaces/MananKohli/CrispLensAI))
-:::
 
 ------------------------------------------------------------------------
 
@@ -345,9 +338,7 @@ Contributions, bug reports, and suggestions are welcome.
 
 ------------------------------------------------------------------------
 
-::: {align="center"}
 **CrispLens --- Make every image clearer.**
 
 Built as an independent AI image-enhancement project.
 MANAN KOHLI
-:::
