@@ -109,20 +109,6 @@ CrispLens uses a separated frontend/backend architecture:
         Website preview / download
 ```
 
-## AI Models
-
-CrispLens uses Real-ESRGAN model weights for image enhancement.
-
-  -----------------------------------------------------------------------
-  Model file                          Intended use
-  ----------------------------------- -----------------------------------
-  `RealESRGAN_x4plus.pth`             General photographs and natural
-                                      images
-
-  `RealESRGAN_x4plus_anime_6B.pth`    Anime-style images and
-                                      illustrations
-  -----------------------------------------------------------------------
-
 ### Where are the model files?
 
 The model weight files are stored in the **backend repository**, inside
