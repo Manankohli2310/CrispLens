@@ -31,10 +31,6 @@ result.
 The screenshots below are intended to showcase the actual CrispLens
 website interface and its workflow.
 
-Add your screenshots to a folder named `screenshots` in the root of this
-repository, using the filenames below. If your image files have
-different names, update the paths in this section.
-
 ### 1. Main interface
 
 ![CrispLens main interface](screenshots/01_homepage.png)
@@ -196,8 +192,6 @@ CrispLens/
   `screenshots/`                      README showcase images
   -----------------------------------------------------------------------
 
-Your actual repository may contain additional files; update this tree to
-match the final committed structure.
 
 ## GPU Usage and Rate Limits
 
@@ -265,7 +259,7 @@ deployed when the Space repository receives a new commit.
 
 ## Limitations
 
--   AI enhancement requires backend availability and GPU access.
+-   AI enhancement requires backend availability and GPU access which is limited to all users.
 -   Processing time depends on image dimensions, selected model, and
     current GPU availability.
 -   Free ZeroGPU quota is limited and shared at the Hugging Face account
@@ -276,17 +270,6 @@ deployed when the Space repository receives a new commit.
 -   Enhancement results vary depending on the input image and model.
 -   The frontend and backend must use matching API endpoints and
     request/response formats.
-
-## Privacy
-
-Images uploaded for enhancement are sent from the browser to the
-CrispLens backend for processing. Do not describe the workflow as
-entirely browser-local.
-
-Review the current Hugging Face Space configuration and application code
-before making specific claims about image retention, logging, or
-deletion. Avoid uploading confidential or sensitive images unless you
-have verified the backend's data-handling behavior.
 
 ## Contributing
 
