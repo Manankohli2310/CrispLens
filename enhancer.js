@@ -545,3 +545,18 @@ function enhanceSelect(select) {
 }
 
 document.querySelectorAll('.select-container select').forEach(enhanceSelect);
+
+// =========================================================
+// 9. Always Open From Top
+// =========================================================
+
+// Stop the browser from restoring the old scroll position on refresh
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+
+// "Enhance Another" refreshes the page, which then opens from the top
+resetBtn.addEventListener('click', () => {
+    window.location.reload();
+});
