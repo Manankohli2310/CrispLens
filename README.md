@@ -18,18 +18,6 @@ The frontend provides the user interface and image controls, while the
 backend runs the image-enhancement models and returns the processed
 result.
 
-### Project at a glance
-
-  Component           Technology / Platform
-  ------------------- -----------------------
-  Frontend            HTML, CSS, JavaScript
-  Frontend hosting    GitHub Pages
-  Backend             Python, Gradio
-  Backend hosting     Hugging Face Spaces
-  AI framework        PyTorch
-  Image enhancement   Real-ESRGAN
-  GPU runtime         Hugging Face ZeroGPU
-
 ## Live Demo
 
 -   **Website:** [Open CrispLens](https://manankohli2310.github.io/CrispLens/)
@@ -338,7 +326,7 @@ Contributions, bug reports, and suggestions are welcome.
 
 ------------------------------------------------------------------------
 
-**CrispLens --- Make every image clearer.**
+**CrispLens --- Make every photo look razor crisp.**
 
 Built as an independent AI image-enhancement project.
 MANAN KOHLI
