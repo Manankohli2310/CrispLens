@@ -54,16 +54,28 @@ const resetBtn = document.getElementById('reset-btn');
 
 // State Variables
 let selectedFile = null;
-let pollInterval = null;
+let currentJob = null;
+let runId = 0; // lets us ignore results from a cancelled run
 
-// Smart Backend URL:
-// - When served by FastAPI (port 8000), uses window.location.origin.
-// - When opened via VS Code Live Preview (port 3000) or file://, connects to FastAPI on port 8000.
-const BACKEND_URL = (window.location.protocol === 'file:')
-    ? 'http://127.0.0.1:8000'
-    : (window.location.port === '3000'
-        ? `${window.location.protocol}//${window.location.hostname}:8000`
-        : window.location.origin);
+// Hugging Face Space (Gradio backend)
+const SPACE_ID = 'MananKohli/CrispLensAI';
+const GRADIO_CLIENT_URL = 'https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js';
+
+let clientPromise = null;
+function getClient() {
+    if (!clientPromise) {
+        clientPromise = import(GRADIO_CLIENT_URL)
+            .then(async ({ Client, handle_file }) => ({
+                app: await Client.connect(SPACE_ID, { events: ['data', 'status'] }),
+                handle_file
+            }))
+            .catch((err) => {
+                clientPromise = null; // allow a retry next time
+                throw err;
+            });
+    }
+    return clientPromise;
+}
 
 // Zoom & Pan State
 let currentZoom = 1;
@@ -171,30 +183,19 @@ async function scanForFacesImmediately(file) {
     faceDetectBadge.className = 'detect-badge';
     faceDetectBadge.textContent = 'Scanning for faces...';
 
-    const formData = new FormData();
-    formData.append('image', file);
-
     try {
-        const res = await fetch(`${BACKEND_URL}/api/detect-faces`, {
-            method: 'POST',
-            body: formData
-        });
+        const { app, handle_file } = await getClient();
+        const res = await app.predict('/detect_faces', { image_path: handle_file(file) });
+        if (file !== selectedFile) return; // user picked another image meanwhile
 
-        if (res.ok) {
-            const data = await res.json();
-            if (data.has_faces) {
-                // Auto-tick the checkbox
-                faceToggle.checked = true;
-                faceDetectBadge.className = 'detect-badge found';
-                faceDetectBadge.textContent = `✓ ${data.face_count} face(s) found (Auto-enabled)`;
-            } else {
-                // Leave unticked
-                faceToggle.checked = false;
-                faceDetectBadge.className = 'detect-badge none';
-                faceDetectBadge.textContent = 'No faces detected';
-            }
-        }
+        const data = res.data[0];
+        faceToggle.checked = data.has_faces;
+        faceDetectBadge.className = data.has_faces ? 'detect-badge found' : 'detect-badge none';
+        faceDetectBadge.textContent = data.has_faces
+            ? `✓ ${data.face_count} face(s) found (Auto-enabled)`
+            : 'No faces detected';
     } catch (err) {
+        console.error('Face detection failed:', err);
         faceDetectBadge.style.display = 'none';
     }
 }
@@ -296,142 +297,109 @@ window.addEventListener('mouseup', () => {
 
 
 // =========================================================
-// 6. Dynamic Server-Synchronized Execution & Real-Time Polling
+// 6. Enhancement via Gradio Client
 // =========================================================
+function setProgress(percent, stage) {
+    progressBarFill.style.width = `${percent}%`;
+    progressPercent.textContent = `${percent}%`;
+    if (stage) progressStageLabel.textContent = stage;
+}
+
+function showStatus(msg) {
+    if (msg.stage === 'error') {
+        throw new Error(msg.message || 'Server processing failed');
+    }
+
+    const info = msg.progress_data && msg.progress_data[0];
+    if (info) {
+        const tile = (info.desc || '').match(/tile (\d+)\/(\d+)/);
+        setProgress(Math.round((info.progress || 0) * 100), info.desc);
+        progressTilesCount.textContent = tile ? `Tile ${tile[1]} / ${tile[2]}` : 'Processing...';
+        progressTimer.textContent = '⏱️ Running on GPU...';
+    } else if (msg.stage === 'pending' && msg.position > 0) {
+        progressStageLabel.textContent = `Waiting in queue (position ${msg.position + 1})...`;
+        progressTimer.textContent = '⏱️ Waiting for a GPU...';
+    }
+}
+
 enhanceBtn.addEventListener('click', async () => {
     if (!selectedFile) return;
 
-    controls.style.display = 'none';
-    loader.style.display = 'block';
-
+    const thisRun = ++runId;
+    const file = selectedFile;
     const chosenFormat = formatSelect.value;
     const chosenModel = modelSelect.value;
-    const chosenQuality = qualitySelect.value;
-    const isFaceRestore = faceToggle.checked;
+    const chosenScale = Number(scaleSelect.value);
 
-    // Reset progress UI state
-    progressBarFill.style.width = '0%';
-    progressPercent.textContent = '0%';
+    controls.style.display = 'none';
+    loader.style.display = 'block';
+    setProgress(0, 'Connecting to server...');
     progressTilesCount.textContent = 'Preparing...';
-    progressTimer.textContent = '⏱️ Calculating time on CPU...';
-    progressStageLabel.textContent = 'Initializing neural network...';
+    progressTimer.textContent = '⏱️ Please wait...';
     loaderSubtext.textContent = `Processing image with ${chosenModel === 'anime' ? 'Anime 6B' : 'Real-ESRGAN'}...`;
 
-    // 1. Dispatch background job to server
-    const formData = new FormData();
-    formData.append('image', selectedFile);
-    formData.append('model_type', chosenModel);
-    formData.append('scale', scaleSelect.value);
-    formData.append('quality_mode', chosenQuality);
-    formData.append('clarity_boost', clarityToggle.checked);
-    formData.append('face_restore', isFaceRestore);
-    formData.append('output_format', chosenFormat);
-
     try {
-        const startRes = await fetch(`${BACKEND_URL}/api/enhance/start`, {
-            method: 'POST',
-            body: formData
+        const { app, handle_file } = await getClient();
+        if (thisRun !== runId) return;
+
+        const job = app.submit('/enhance', {
+            image_path: handle_file(file),
+            model_type: chosenModel,
+            scale: chosenScale,
+            quality_mode: qualitySelect.value,
+            clarity_boost: clarityToggle.checked,
+            face_restore: faceToggle.checked,
+            output_format: chosenFormat
         });
+        currentJob = job;
 
-        if (!startRes.ok) {
-            throw new Error('Failed to initiate enhancement on server');
-        }
-
-        const { job_id } = await startRes.json();
-
-        // 2. Poll server every 600ms for actual CPU measurements
-        const pollProgress = async () => {
-            try {
-                const progRes = await fetch(`${BACKEND_URL}/api/enhance/progress/${job_id}`);
-                if (!progRes.ok) return;
-
-                const data = await progRes.json();
-
-                if (data.status === 'failed') {
-                    throw new Error(data.error || 'Server processing failed');
-                }
-
-                if (data.status === 'processing') {
-                    const currentTile = data.current_tile;
-                    const totalTiles = data.total_tiles;
-                    const percent = data.percent;
-                    const etaSeconds = data.eta_seconds;
-
-                    progressBarFill.style.width = `${percent}%`;
-                    progressPercent.textContent = `${percent}%`;
-                    progressTilesCount.textContent = `Tile ${currentTile} / ${totalTiles}`;
-                    progressStageLabel.textContent = data.stage;
-
-                    if (etaSeconds !== null && etaSeconds !== undefined) {
-                        progressTimer.textContent = `⏱️ ~${etaSeconds}s remaining`;
-                    } else {
-                        progressTimer.textContent = '⏱️ Timing Tile 1 on your CPU...';
-                    }
-                }
-
-                if (data.status === 'completed') {
-                    clearInterval(pollInterval);
-
-                    progressBarFill.style.width = '100%';
-                    progressPercent.textContent = '100%';
-                    progressStageLabel.textContent = 'Completed!';
-                    progressTimer.textContent = '⏱️ Done!';
-
-                    // 3. Retrieve final image result
-                    const resultRes = await fetch(`${BACKEND_URL}/api/enhance/result/${job_id}`);
-                    if (!resultRes.ok) throw new Error('Failed to retrieve image result');
-
-                    // Parse Telemetry Headers
-                    const execTimeStr = resultRes.headers.get('X-Execution-Time') || '';
-                    const origDims = resultRes.headers.get('X-Original-Dims') || '';
-                    const enhDims = resultRes.headers.get('X-Enhanced-Dims') || '';
-                    const origMp = resultRes.headers.get('X-Original-MP') || '';
-                    const enhMp = resultRes.headers.get('X-Enhanced-MP') || '';
-                    const modelName = resultRes.headers.get('X-Model-Name') || 'Real-ESRGAN';
-
-                    statRes.textContent = `${origDims} ➔ ${enhDims}`;
-                    statMp.textContent = `${origMp} ➔ ${enhMp}`;
-                    statTime.textContent = execTimeStr;
-                    statModel.textContent = modelName;
-
-                    const blob = await resultRes.blob();
-                    const outputUrl = URL.createObjectURL(blob);
-
-                    imgAfter.src = outputUrl;
-                    downloadBtn.href = outputUrl;
-
-                    // Dynamic Download Filename & Extension
-                    const ext = chosenFormat.toLowerCase();
-                    const baseName = selectedFile.name.substring(0, selectedFile.name.lastIndexOf('.')) || 'image';
-                    downloadBtn.download = `crisplens-${baseName}-${scaleSelect.value}x.${ext}`;
-                    downloadFormatLabel.textContent = chosenFormat;
-
-                    // Reset Split Slider & Zoom for clean inspection
-                    splitSlider.value = 50;
-                    comparisonBox.style.setProperty('--split-pos', '50%');
-                    currentZoom = 1;
-                    panX = 0;
-                    panY = 0;
-                    applyZoomPan();
-
-                    // Reveal Result View
-                    setTimeout(() => {
-                        loader.style.display = 'none';
-                        resultView.style.display = 'block';
-                    }, 400);
-                }
-            } catch (err) {
-                clearInterval(pollInterval);
-                alert('Enhancement Error: ' + err.message);
-                loader.style.display = 'none';
-                controls.style.display = 'block';
+        let output = null;
+        for await (const msg of job) {
+            if (thisRun !== runId) return;
+            if (msg.type === 'status') {
+                showStatus(msg);
+                if (msg.stage === 'complete' && output) break;
+            } else if (msg.type === 'data') {
+                output = msg.data;
             }
-        };
+        }
+        if (!output) throw new Error('The server returned no result');
 
-        pollInterval = setInterval(pollProgress, 600);
+        const [outputFile, meta] = output;
+        const resultRes = await fetch(outputFile.url);
+        if (!resultRes.ok) throw new Error('Failed to retrieve image result');
+        const blob = await resultRes.blob();
+        if (thisRun !== runId) return;
 
+        statRes.textContent = `${meta.orig_w}×${meta.orig_h} ➔ ${meta.out_w}×${meta.out_h}`;
+        statMp.textContent = `${meta.orig_mp} MP ➔ ${meta.out_mp} MP`;
+        statTime.textContent = `${meta.exec_time}s`;
+        statModel.textContent = meta.model_name;
+
+        // A local blob URL makes the download button work across domains
+        if (downloadBtn.href.startsWith('blob:')) URL.revokeObjectURL(downloadBtn.href);
+        const outputUrl = URL.createObjectURL(blob);
+        imgAfter.src = outputUrl;
+        downloadBtn.href = outputUrl;
+
+        const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || 'image';
+        downloadBtn.download = `crisplens-${baseName}-${chosenScale}x.${chosenFormat.toLowerCase()}`;
+        downloadFormatLabel.textContent = chosenFormat;
+
+        splitSlider.value = 50;
+        comparisonBox.style.setProperty('--split-pos', '50%');
+        currentZoom = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomPan();
+
+        setProgress(100, 'Completed!');
+        loader.style.display = 'none';
+        resultView.style.display = 'block';
     } catch (err) {
-        alert('Connection Error: ' + err.message);
+        if (thisRun !== runId) return;
+        console.error(err);
+        alert('Enhancement Error: ' + (err.message || 'Could not reach the server'));
         loader.style.display = 'none';
         controls.style.display = 'block';
     }
@@ -442,8 +410,10 @@ enhanceBtn.addEventListener('click', async () => {
 // 7. Reset & Enhance Another File
 // =========================================================
 resetBtn.addEventListener('click', () => {
-    if (pollInterval) {
-        clearInterval(pollInterval);
+    runId++;
+    if (currentJob) {
+        currentJob.cancel();
+        currentJob = null;
     }
 
     if (faceDetectBadge) {
