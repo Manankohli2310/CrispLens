@@ -49,7 +49,7 @@ different names, update the paths in this section.
 
 ### 1. Main interface
 
-![CrispLens main interface](screenshots/01-homepage.png)
+![CrispLens main interface](screenshots/01_homepage.png)
 
 ### 2. Image upload and enhancement controls
 
