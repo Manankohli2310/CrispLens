@@ -53,15 +53,15 @@ different names, update the paths in this section.
 
 ### 2. Image upload and enhancement controls
 
-![CrispLens upload and controls](screenshots/02-upload-controls.png)
+![CrispLens upload and controls](screenshots/02_upload_controls.png)
 
 ### 3. Enhancement in progress
 
-![CrispLens enhancement process](screenshots/03-processing.png)
+![CrispLens enhancement process](screenshots/03_processing.png)
 
 ### 4. Enhanced image result
 
-![CrispLens enhanced result](screenshots/04-enhanced-result.png)
+![CrispLens enhanced result](screenshots/04_enhanced_result.png)
 
 ## Features
 
